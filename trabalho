@@ -1,0 +1,148 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct {
+    int id;
+    char nome[50];
+    float nota;
+} Aluno;
+
+typedef struct {
+    Aluno *dados;
+    int tamanho;    // quantidade atual de elementos
+    int capacidade; // capacidade total do vetor
+} VetorAlunos;
+
+// ---------------------- FUNÇÕES DO VETOR DINÂMICO ---------------------- //
+
+void inicializar(VetorAlunos *v, int capacidadeInicial) {
+    v->dados = (Aluno *)malloc(capacidadeInicial * sizeof(Aluno));
+    v->tamanho = 0;
+    v->capacidade = capacidadeInicial;
+}
+
+void aumentarCapacidade(VetorAlunos *v) {
+    v->capacidade *= 2;
+    v->dados = (Aluno *)realloc(v->dados, v->capacidade * sizeof(Aluno));
+    printf("\n>>> Capacidade aumentada para %d alunos.\n", v->capacidade);
+}
+
+void adicionarAluno(VetorAlunos *v) {
+    if (v->tamanho == v->capacidade) {
+        aumentarCapacidade(v);
+    }
+
+    Aluno a;
+    printf("ID: ");
+    scanf("%d", &a.id);
+    printf("Nome: ");
+    getchar(); // limpar buffer
+    fgets(a.nome, 50, stdin);
+    a.nome[strcspn(a.nome, "\n")] = '\0'; // remover \n
+    printf("Nota: ");
+    scanf("%f", &a.nota);
+
+    v->dados[v->tamanho] = a;
+    v->tamanho++;
+
+    printf("\nAluno cadastrado com sucesso!\n");
+}
+
+void listarAlunos(VetorAlunos *v) {
+    if (v->tamanho == 0) {
+        printf("\nNenhum aluno cadastrado.\n");
+        return;
+    }
+
+    printf("\n--- Lista de Alunos ---\n");
+    for (int i = 0; i < v->tamanho; i++) {
+        printf("ID: %d | Nome: %s | Nota: %.2f\n",
+               v->dados[i].id, v->dados[i].nome, v->dados[i].nota);
+    }
+}
+
+void removerPorID(VetorAlunos *v) {
+    if (v->tamanho == 0) {
+        printf("\nNenhum aluno para remover.\n");
+        return;
+    }
+
+    int id;
+    printf("Digite o ID do aluno a remover: ");
+    scanf("%d", &id);
+
+    for (int i = 0; i < v->tamanho; i++) {
+        if (v->dados[i].id == id) {
+            // Shift à esquerda
+            for (int j = i; j < v->tamanho - 1; j++) {
+                v->dados[j] = v->dados[j + 1];
+            }
+            v->tamanho--;
+            printf("Aluno removido com sucesso!\n");
+            return;
+        }
+    }
+
+    printf("Aluno com ID %d não encontrado.\n", id);
+}
+
+void buscarPorNome(VetorAlunos *v) {
+    if (v->tamanho == 0) {
+        printf("\nNenhum aluno cadastrado.\n");
+        return;
+    }
+
+    char nomeBusca[50];
+    printf("Digite o nome para buscar: ");
+    getchar();
+    fgets(nomeBusca, 50, stdin);
+    nomeBusca[strcspn(nomeBusca, "\n")] = '\0';
+
+    int encontrados = 0;
+
+    printf("\n--- Resultados da busca ---\n");
+    for (int i = 0; i < v->tamanho; i++) {
+        if (strcasestr(v->dados[i].nome, nomeBusca) != NULL) {
+            printf("ID: %d | Nome: %s | Nota: %.2f\n",
+                   v->dados[i].id, v->dados[i].nome, v->dados[i].nota);
+            encontrados++;
+        }
+    }
+
+    if (encontrados == 0)
+        printf("Nenhum aluno encontrado.\n");
+}
+
+// ---------------------- PROGRAMA PRINCIPAL ---------------------- //
+
+int main() {
+    VetorAlunos lista;
+    inicializar(&lista, 2);
+
+    int opcao;
+
+    do {
+        printf("\n===== MENU =====\n");
+        printf("1 - Adicionar aluno\n");
+        printf("2 - Listar alunos\n");
+        printf("3 - Remover por ID\n");
+        printf("4 - Buscar por nome\n");
+        printf("0 - Sair\n");
+        printf("Escolha: ");
+        scanf("%d", &opcao);
+
+        switch (opcao) {
+            case 1: adicionarAluno(&lista); break;
+            case 2: listarAlunos(&lista); break;
+            case 3: removerPorID(&lista); break;
+            case 4: buscarPorNome(&lista); break;
+            case 0: printf("Encerrando...\n"); break;
+            default: printf("Opcao invalida.\n");
+        }
+
+    } while (opcao != 0);
+
+    free(lista.dados);
+    return 0;
+}
